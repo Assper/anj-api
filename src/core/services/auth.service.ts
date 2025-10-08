@@ -1,8 +1,39 @@
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common'
 import { UserLoginDTO } from '../dto'
 import { UserAuthModel } from '../models/user.model'
+import { AUTH_TOKEN_REPO, USER_REPO } from '../providers'
+import type { UserRepo, AuthTokenRepo } from '../interface'
+import { plainToInstance } from 'class-transformer'
+import { hashPassword, verifyPassword } from 'src/shared/utils/crypto.utils'
 
+@Injectable()
 export class AuthService {
-  // async register(data: UserLoginDTO): Promise<UserAuthModel> {}
+  constructor(
+    @Inject(USER_REPO) private readonly users: UserRepo,
+    @Inject(AUTH_TOKEN_REPO) private readonly authTokens: AuthTokenRepo,
+  ) {}
 
-  // async login(data: UserLoginDTO): Promise<UserAuthModel> {}
+  async register(data: UserLoginDTO): Promise<UserAuthModel> {
+    const user = await this.users.create({
+      ...data,
+      password: await hashPassword(data.password),
+    })
+    const token = await this.authTokens.create(data.deviceId, user.id)
+    return plainToInstance(UserAuthModel, {
+      token,
+      user,
+    })
+  }
+
+  async login(data: UserLoginDTO): Promise<UserAuthModel> {
+    const user = await this.users.getByEmail(data.email)
+    const isValidPass = await verifyPassword(data.password, user.password)
+    if (!isValidPass) throw new UnauthorizedException('Invalid Creds')
+
+    const token = await this.authTokens.create(data.deviceId, user.id)
+    return plainToInstance(UserAuthModel, {
+      token,
+      user,
+    })
+  }
 }

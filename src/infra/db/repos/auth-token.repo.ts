@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common'
+import { Injectable, NotFoundException } from '@nestjs/common'
 import { AuthTokenRepo as IAuthTokenRepo } from 'src/core'
 import { PrismaService } from '../prisma.service'
 import { ID, UUID } from 'src/shared/types/common'
 import { v7 } from 'uuid'
+import { Prisma } from 'generated/prisma'
+import { PrismaErrorCode } from '../enums/error-code.enum'
 
 @Injectable()
 export class AuthTokenRepo implements IAuthTokenRepo {
@@ -18,6 +20,21 @@ export class AuthTokenRepo implements IAuthTokenRepo {
       },
     })
     return token
+  }
+
+  async remove(token: string, deviceId: string): Promise<void> {
+    try {
+      await this.prisma.authToken.delete({
+        select: { id: true },
+        where: { token, deviceId },
+      })
+    } catch (err) {
+      const isNotFound =
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === PrismaErrorCode.NotFound
+      if (isNotFound) throw new NotFoundException('Token not found')
+      throw err
+    }
   }
 
   async isExist(token: string, deviceId: string): Promise<boolean> {

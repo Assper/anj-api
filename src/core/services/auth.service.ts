@@ -5,6 +5,7 @@ import { AUTH_TOKEN_REPO, USER_REPO } from '../providers'
 import type { UserRepo, AuthTokenRepo } from '../interface'
 import { plainToInstance } from 'class-transformer'
 import { hashPassword, verifyPassword } from 'src/shared/utils/crypto.utils'
+import { AuthTokenDto } from '../dto/auth-token.dto'
 
 @Injectable()
 export class AuthService {
@@ -35,5 +36,9 @@ export class AuthService {
       token,
       user,
     })
+  }
+
+  async logout({ token, deviceId }: AuthTokenDto): Promise<void> {
+    await this.authTokens.remove(token, deviceId)
   }
 }

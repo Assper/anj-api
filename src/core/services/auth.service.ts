@@ -28,6 +28,8 @@ export class AuthService {
 
   async login(data: UserLoginDTO): Promise<UserAuthModel> {
     const user = await this.users.getByEmail(data.email)
+    if (!user) throw new UnauthorizedException('Invalid Creds')
+
     const isValidPass = await verifyPassword(data.password, user.password)
     if (!isValidPass) throw new UnauthorizedException('Invalid Creds')
 

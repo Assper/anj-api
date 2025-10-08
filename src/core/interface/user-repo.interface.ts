@@ -4,7 +4,7 @@ import { UserLoginDTO } from '../dto'
 
 export interface UserRepo {
   isExist(email: string): Promise<boolean>
-  getById(id: ID): Promise<UserModel>
-  getByEmail(email: string): Promise<UserModel>
+  getById(id: ID): Promise<UserModel | null>
+  getByEmail(email: string): Promise<UserModel | null>
   create(data: UserLoginDTO): Promise<UserModel>
 }

@@ -28,20 +28,22 @@ export class UserRepo implements IUserRepo {
     }
   }
 
-  async getByEmail(email: string): Promise<UserModel> {
+  async getByEmail(email: string): Promise<UserModel | null> {
     const user = await this.prisma.user.findUnique({
       where: { email },
     })
+    if (!user) return null
     return plainToInstance(UserModel, user, {
       ignoreDecorators: true,
       excludeExtraneousValues: true,
     })
   }
 
-  async getById(id: ID): Promise<UserModel> {
+  async getById(id: ID): Promise<UserModel | null> {
     const user = await this.prisma.user.findUnique({
       where: { id },
     })
+    if (!user) return null
     return plainToInstance(UserModel, user)
   }
 

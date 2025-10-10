@@ -43,4 +43,12 @@ export class AuthService {
   async logout({ token, deviceId }: AuthTokenDto): Promise<void> {
     await this.authTokens.remove(token, deviceId)
   }
+
+  async getAuthToken({
+    token,
+    deviceId,
+  }: AuthTokenDto): Promise<UserAuthModel | null> {
+    const authToken = await this.authTokens.getAuthToken(token, deviceId)
+    return authToken
+  }
 }

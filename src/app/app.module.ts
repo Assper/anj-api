@@ -1,7 +1,21 @@
-import { Module } from '@nestjs/common'
-import { AuthModule } from './auth/auth.module'
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common'
+import { AuthModule } from './modules/auth/auth.module'
+import { HubModule } from './modules/hub/hub.module'
+import { ClsModule } from 'nestjs-cls'
+import { RequestMiddleware } from './middlewares/request.middleware'
 
 @Module({
-  imports: [AuthModule],
+  imports: [
+    ClsModule.forRoot({
+      global: true,
+      middleware: { mount: true },
+    }),
+    AuthModule,
+    HubModule,
+  ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestMiddleware).forRoutes('*')
+  }
+}

@@ -1,10 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import { AuthTokenRepo as IAuthTokenRepo } from 'src/core'
+import { AuthTokenRepo as IAuthTokenRepo, UserAuthModel } from 'src/core'
 import { PrismaService } from '../prisma.service'
 import { ID, UUID } from 'src/shared/types/common'
 import { v7 } from 'uuid'
 import { Prisma } from 'generated/prisma'
 import { PrismaErrorCode } from '../enums/error-code.enum'
+import { plainToInstance } from 'class-transformer'
 
 @Injectable()
 export class AuthTokenRepo implements IAuthTokenRepo {
@@ -43,5 +44,19 @@ export class AuthTokenRepo implements IAuthTokenRepo {
       where: { token, deviceId },
     })
     return !!authToken
+  }
+
+  async getAuthToken(
+    token: string,
+    deviceId: string,
+  ): Promise<UserAuthModel | null> {
+    const authToken = await this.prisma.authToken.findUnique({
+      where: { token, deviceId },
+      include: { user: true },
+    })
+    if (!authToken) return null
+    return plainToInstance(UserAuthModel, authToken, {
+      excludeExtraneousValues: true,
+    })
   }
 }

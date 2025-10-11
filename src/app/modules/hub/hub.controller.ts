@@ -1,4 +1,12 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common'
 import { ClsService } from 'nestjs-cls'
 import { AuthGuard } from 'src/app/guards/auth.guard'
 import { AppCls } from 'src/app/types/app-cls.type'
@@ -23,5 +31,19 @@ export class HubController {
       userId,
     })
     return this.hub.register(dto)
+  }
+
+  @Get('')
+  @UseGuards(AuthGuard)
+  getAll(): Promise<HubModel[]> {
+    return this.hub.getAll()
+  }
+
+  @Get(':id')
+  @UseGuards(AuthGuard)
+  async getById(@Param(ParseIntPipe) id: number): Promise<HubModel> {
+    const userId = this.cls.get('user.id')
+    const hub = await this.hub.getById(id, userId)
+    return hub
   }
 }

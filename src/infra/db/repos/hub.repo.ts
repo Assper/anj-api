@@ -37,4 +37,16 @@ export class HubRepo implements IHubRepo {
     if (!hub) return null
     return plainToInstance(HubModel, hub)
   }
+
+  async getUserHub(id: ID, userId: ID): Promise<HubModel | null> {
+    const hub = await this.prisma.hub.findUnique({
+      where: { id, userId },
+    })
+    if (!hub) return null
+    return plainToInstance(HubModel, hub)
+  }
+
+  async getAll(): Promise<HubModel[]> {
+    return await this.prisma.hub.findMany()
+  }
 }

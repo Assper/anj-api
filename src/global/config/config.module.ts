@@ -2,8 +2,9 @@ import { Global, Module } from '@nestjs/common'
 import { ConfigModule as NestConfigModule } from '@nestjs/config'
 import { config } from './config'
 import { AppConfig } from './app.config'
+import { ClickHouseConfig } from './clickhouse.config'
 
-const configs = [AppConfig]
+const configs = [AppConfig, ClickHouseConfig]
 
 @Global()
 @Module({

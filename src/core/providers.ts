@@ -1,3 +1,5 @@
 export const USER_REPO = Symbol('USER_REPO')
 export const AUTH_TOKEN_REPO = Symbol('AUTH_TOKEN_REPO')
 export const HUB_REPO = Symbol('HUB_REPO')
+export const CONTROLLER_REPO = Symbol('CONTROLLER_REPO')
+export const CONTROLLER_EVENT = Symbol('CONTROLLER_EVENT')

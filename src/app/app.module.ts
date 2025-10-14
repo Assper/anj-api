@@ -3,6 +3,7 @@ import { AuthModule } from './modules/auth/auth.module'
 import { HubModule } from './modules/hub/hub.module'
 import { ClsModule } from 'nestjs-cls'
 import { RequestMiddleware } from './middlewares/request.middleware'
+import { ControllerModule } from './modules/controller/controller.module'
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { RequestMiddleware } from './middlewares/request.middleware'
     }),
     AuthModule,
     HubModule,
+    ControllerModule,
   ],
 })
 export class AppModule implements NestModule {

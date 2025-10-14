@@ -1,3 +1,5 @@
 export * from './user-login.dto'
 export * from './auth-token.dto'
 export * from './register-hub.dto'
+export * from './add-controller.dto'
+export * from './add-controller-event.dto'

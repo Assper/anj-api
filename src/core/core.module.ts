@@ -1,6 +1,6 @@
 import { DynamicModule } from '@nestjs/common'
 import { CoreModuleOptions } from './interface'
-import { AuthService, HubService } from './services'
+import { AuthService, ControllerService, HubService } from './services'
 
 export class CoreModule {
   static register({
@@ -11,8 +11,8 @@ export class CoreModule {
       global: true,
       module: CoreModule,
       imports,
-      providers: [...providers, AuthService, HubService],
-      exports: [AuthService, HubService],
+      providers: [...providers, AuthService, HubService, ControllerService],
+      exports: [AuthService, HubService, ControllerService],
     }
   }
 }
